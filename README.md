@@ -1,241 +1,209 @@
-# Desafio Back-end - API REST - Servicios de Pago
+# Payment Services API
 
-El proyecto consiste en una version simplificada de un proveedor de servicios de pago de impuestos.
+A simplified REST API for managing and processing bill payments, built with Django and Django REST Framework.
 
-### Pre-requisitos 📋
+## About The Project
 
-* Python 3.10
+This project provides a backend service for a payment provider. It allows you to manage bills (Payables) and record payments (Transactions) through a set of RESTful API endpoints. You can list outstanding bills, create new ones, record payments, and get summaries of transaction history.
 
-* Instalar requerimientos en archivo requirements.txt:
+### Built With
 
-```
-asgiref==3.5.2
-Django==4.0.5
-djangorestframework==3.13.1
-pytz==2022.1
-sqlparse==0.4.2
-tzdata==2022.1
-```
+*   [Python](https://www.python.org/)
+*   [Django](https://www.djangoproject.com/)
+*   [Django REST Framework](https://www.django-rest-framework.org/)
 
-### Instalación 🔧
+## Getting Started
 
-Nota: Este proyecto fue desarrollado en Windows en servidor de desarrollo nativo de Django (127.0.0.1:8000)
+Follow these instructions to get a copy of the project up and running on your local machine for development and testing purposes.
 
-* Clonar el repositorio
-* En un nivel superior al directorio del proyecto crear entorno virtual y activarlo
+### Prerequisites
 
-```
-python -m venv env
-```
-en Windows ejecutar los comandos:
+*   Python 3.10
 
-```
-cd env/Scripts
-activate
-```
+### Installation
 
-en Linux
+1.  **Clone the repository:**
+    ```sh
+    git clone https://github.com/your_username/your_repository.git
+    cd your_repository
+    ```
 
-```
-source env/bin/activate
-```
+2.  **Create and activate a virtual environment:**
 
-* Con el entorno virtual activado, instalar requerimientos:
+    For Windows:
+    ```sh
+    python -m venv env
+    .\env\Scripts\activate
+    ```
 
-```
-pip install -r requirementes.txt
-```
+    For macOS/Linux:
+    ```sh
+    python3 -m venv env
+    source env/bin/activate
+    ```
 
-* En el directorio superior de nombre api_project, ejecutar los siguientes comandos sobre manage.py
+3.  **Install the dependencies:**
+    ```sh
+    pip install -r requirements.txt
+    ```
 
-```
-python manage.py migrate
-python manage.pu ruunserver
-```
+4.  **Apply database migrations:**
+    ```sh
+    python manage.py migrate
+    ```
 
-### Estructura del proyecto 📦
+5.  **Run the development server:**
+    ```sh
+    python manage.py runserver
+    ```
+    The API will be available at `http://127.0.0.1:8000/`.
 
-```
-+---api_project     ---> Directorio del proyecto
-|   +---api_app     ---> Directorio de aplicacion con codigo relacionado a la API
-|   +---api_project ---> Directorio de configuracion del proyecto
-|   +---base_app    ---> Directorio de aplicacion principal donde se encuentran declarados los modelos Payables y Transactions
-|---db.sqlite3
-|---manage.py
-|---requirements.txt
-```
+6.  **(Optional) Create a superuser:**
+    To access the Django admin interface, you can create a superuser:
+    ```sh
+    python manage.py createsuperuser
+    ```
+    You can then access the admin panel at `http://127.0.0.1:8000/admin/`.
 
-### Test de la Aplicacion ⌨️
+## Features
 
-La aplicacion cuenta con dos endpoints de consulta:
+*   List pending bills (payables).
+*   Filter payables by service type.
+*   Create new payables.
+*   List all payment transactions.
+*   Summarize transactions over a specific date range.
+*   Record new payment transactions.
 
-```
-{
-    "payables": "http://127.0.0.1:8000/payables/",
-    "transactions": "http://127.0.0.1:8000/transactions/"
-}
-```
+## API Endpoints
 
-* Una consulta a http://127.0.0.1:8000/payables/ entregara los todos los Payables con status "Pendiente de Pago" ordenados por fecha de vencimiento (due_date)
+The API provides two main resources: `/payables/` and `/transactions/`.
 
-```
-HTTP 200 OK
-Allow: GET, POST, HEAD, OPTIONS
-Content-Type: application/json
-Vary: Accept
+### Payables (`/payables/`)
 
-[
-    {
-        "bar_code": "123456789012",
-        "service_type": "Luz",
-        "due_date": "2022-07-07",
-        "service_cost": "2000.00"
-    },
-    {
-        "bar_code": "123456789019",
-        "service_type": "COM",
-        "due_date": "2022-07-05",
-        "service_cost": "60.50"
-    },
-    {
-        "bar_code": "123456789018",
-        "service_type": "TLL",
-        "due_date": "2022-05-31",
-        "service_cost": "394.45"
-    },
-    {
-        "bar_code": "123456789015",
-        "service_type": "COM",
-        "due_date": "2022-05-17",
-        "service_cost": "3569.45"
-    },
-    {
-        "bar_code": "123456789016",
-        "service_type": "COM",
-        "due_date": "2022-01-31",
-        "service_cost": "3956.45"
-    },
-    {
-        "bar_code": "123456789017",
-        "service_type": "ELE",
-        "due_date": "2022-01-31",
-        "service_cost": "394.45"
-    }
-]
-```
+This endpoint allows you to manage bills.
 
-* Una consulta filtrando por tipo de servicio, por ejemplo: http://127.0.0.1:8000/payables/?service_type=COM entregara todas las boletas con con status "Pendiente de Pago" filtradas por el servicio indicado.
+#### `GET /payables/`
 
-```
-HTTP 200 OK
-Allow: GET, POST, HEAD, OPTIONS
-Content-Type: application/json
-Vary: Accept
+Returns a list of all payables with a "Pending" status (`payment_status='PG'`), ordered by their due date.
 
-[
-    {
-        "bar_code": "123456789019",
-        "due_date": "2022-07-05",
-        "service_cost": "60.50"
-    },
-    {
-        "bar_code": "123456789015",
-        "due_date": "2022-05-17",
-        "service_cost": "3569.45"
-    },
+*   **Query Parameters:**
+    *   `service_type` (string, optional): Filters the results by the type of service. For example: `?service_type=COM`.
+
+*   **Success Response (200 OK):**
+    ```json
+    [
+        {
+            "bar_code": "123456789012",
+            "service_type": "Luz",
+            "due_date": "2022-07-07",
+            "service_cost": "2000.00"
+        },
+        {
+            "bar_code": "123456789019",
+            "service_type": "COM",
+            "due_date": "2022-07-05",
+            "service_cost": "60.50"
+        }
+    ]
+    ```
+
+#### `POST /payables/`
+
+Creates a new payable.
+
+*   **Request Body:**
+    ```json
     {
         "bar_code": "123456789016",
-        "due_date": "2022-01-31",
-        "service_cost": "3956.45"
+        "service_type": "COM",
+        "service_description": "Internet Service June",
+        "due_date": "2022-07-05",
+        "service_cost": "60.5",
+        "payment_status": "PG"
     }
-]
-```
+    ```
+    *Note: `bar_code` must be unique.*
 
-* El endpoint http://127.0.0.1:8000/payables/ soporta la funcion POST, se debe enviar un objeto en formato json como el del siguiente ejemplo:
+*   **Success Response (200 OK):**
+    The newly created payable object.
 
-_Nota1: bar_code es primary key_
-_Nota2: el archivo apy_project/base_app/choices.py contiene diccionarios usados para los choices de 'service_type', 'payment_status'
+### Transactions (`/transactions/`)
 
-```
-{
-"bar_code": "123456789016",
-"service_type":"COM",
-"service_description":"Internet Service June",
-"due_date": "2022-07-05",
-"service_cost": "60.5",
-"payment_status": "PG"
-}
-```
+This endpoint allows you to manage payments.
 
-* Una consulta a http://127.0.0.1:8000/transactions/ entregara los todas las transacciones de pago realizadas ordenadas por id de transaccion (transaction_id)
+#### `GET /transactions/`
 
-```
-HTTP 200 OK
-Allow: GET, POST, HEAD, OPTIONS
-Content-Type: application/json
-Vary: Accept
+Returns a list of all payment transactions, ordered by transaction ID.
 
-[
+*   **Query Parameters:**
+    *   `date_min` (date, required if `date_max` is present): The start date for the summary (format: `YYYY-MM-DD`).
+    *   `date_max` (date, required if `date_min` is present): The end date for the summary (format: `YYYY-MM-DD`).
+
+    If `date_min` and `date_max` are provided, the endpoint returns a daily summary of transactions within that range, including the total amount and count of transactions for each day.
+
+*   **Success Response (200 OK) - Standard:**
+    ```json
+    [
+        {
+            "transaction_id": 3,
+            "payment_method": "DC",
+            "card_number": "5572883244125700",
+            "payment_ammount": "200.00",
+            "payment_date": "2022-03-18",
+            "bar_code": "123456789017"
+        }
+    ]
+    ```
+
+*   **Success Response (200 OK) - Date Range Summary:**
+    ```json
+    [
+        {
+            "payment_date": "2022-06-18",
+            "sum_payment_ammount": "4956.45",
+            "total_transaction_ids": 2
+        }
+    ]
+    ```
+
+#### `POST /transactions/`
+
+Creates a new transaction to pay for an existing bill.
+
+*   **Important:** A `Payable` with the corresponding `bar_code` must already exist. Creating a `Transaction` does not automatically update the `payment_status` of the associated `Payable`. You must handle this logic separately if required.
+
+*   **Request Body:**
+    ```json
     {
-        "transaction_id": 3,
+        "bar_code": "123456789016",
         "payment_method": "DC",
-        "card_number": "5572883244125700",
-        "payment_ammount": "200.00",
-        "payment_date": "2022-03-18",
-        "bar_code": "123456789017"
-    },
-    {
-        "transaction_id": 2,
-        "payment_method": "DC",
-        "card_number": "5572883244125700",
+        "card_number": "5572883244125698",
         "payment_ammount": "3956.45",
-        "payment_date": "2022-06-18",
-        "bar_code": "123456789016"
-    },
-    {
-        "transaction_id": 1,
-        "payment_method": "CS",
-        "card_number": null,
-        "payment_ammount": "1000.00",
-        "payment_date": "2022-06-18",
-        "bar_code": "123456789012"
+        "payment_date": "2022-06-18"
     }
-]
-```
+    ```
 
-*  Una consulta filtrando por fecha inicial (date_min) y fecha final (date_max), por ejemplo:  http://127.0.0.1:8000/transactions/?date_min=2022-06-18&date_max=2022-06-18 entregara un resumen de todas las transacciones realizadas en ese rango de fechas dia a dia (payment_date), sumando el monto de todas las transacciones (sum_payment_ammount) y haciendo un conteo de las mismas (total_transaction_ids). 
+*   **Success Response (200 OK):**
+    The newly created transaction object.
 
-```
-HTTP 200 OK
-Allow: GET, POST, HEAD, OPTIONS
-Content-Type: application/json
-Vary: Accept
-
-[
-    {
-        "payment_date": "2022-06-18",
-        "sum_payment_ammount": "4956.45",
-        "total_transaction_ids": 2
-    }
-]
-```
-
-* El endpoint http://127.0.0.1:8000/transactions/ soporta la funcion POST, se debe enviar un objeto en formato json como el del siguiente ejemplo:
-
-_Nota1: bar_code debe estar asociado a una boleta existente_
-_Nota2: el archivo apy_project/base_app/choices.py contiene diccionarios usados para los choices de 'payment_method'
+## Project Structure
 
 ```
-{
-"bar_code":"123456789016",
-"payment_method":"DC",
-"card_number":"5572883244125698",
-"payment_ammount":"3956.45",
-"payment_date":"2022-06-18"
-}
+.
+├── api_project/      # Main Django project directory
+│   ├── api_app/      # Handles the API views and serializers
+│   ├── base_app/     # Contains the core models (Payable, Transaction)
+│   └── api_project/  # Project-level settings and configuration
+├── db.sqlite3
+├── manage.py
+└── requirements.txt
 ```
 
+## Testing
 
+There are currently no automated tests for this project.
 
-
-
+You can add tests in `base_app/tests.py`. To run tests, use the following command:
+```sh
+python manage.py test
+```
